@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinical Longevity Portal v6.0</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@media print {
+.no-print { display: none !important; }
+body { background: white !important; color: black !important; font-size: 9pt; }
+.print-card { border: 1px solid #ddd !important; break-inside: avoid; margin-bottom: 15px; padding: 15px !important; }
+.bg-gray-900, .bg-gray-800\/20, .bg-gray-950 { background: white !important; border: 1px solid #eee !important; }
+.section-header { color: #111 !important; border-bottom: 2px solid #333 !important; font-weight: 900; text-transform: uppercase; }
+}
+</style>
+</head>
+<body class="bg-gray-950 text-gray-100 p-4 md:p-8 font-sans">
+<div class="max-w-6xl mx-auto bg-gray-900 rounded-3xl shadow-2xl p-6 md:p-10 border border-gray-800">
+
+<div class="flex justify-between items-center mb-8 border-b border-gray-800 pb-6">
+<div>
+<h1 class="text-3xl font-black text-blue-400 uppercase tracking-tighter italic">Longevity Manifesto</h1>
+<p class="text-gray-500 font-bold">"Grow Capacity, Expand Possibilities, Magnify Light"</p>
+</div>
+<button onclick="window.print()" class="no-print bg-blue-600 hover:bg-blue-500 px-8 py-3 rounded-xl font-bold shadow-lg transition-all">
+🖨️ Print Final Binder Pages
+</button>
+</div>
+
+<div class="no-print bg-gray-800/30 p-6 rounded-2xl border border-blue-900/30 mb-8">
+<h2 class="text-blue-400 font-black text-xs uppercase tracking-widest mb-4 italic underline">Phase 0: Psychological Readiness & Resilience Audit</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div>
+<label class="block text-xs text-gray-400 mb-1">Emotional Margin (1-10)</label>
+<input type="number" id="margin" placeholder="How full is your tank?" class="w-full bg-gray-950 border border-gray-700 p-2 rounded text-sm">
+</div>
+<div>
+<label class="block text-xs text-gray-400 mb-1">Relationship Alignment (1-10)</label>
+<input type="number" id="support" placeholder="Is your circle aligned?" class="w-full bg-gray-950 border border-gray-700 p-2 rounded text-sm">
+</div>
+<div>
+<label class="block text-xs text-gray-400 mb-1">Current Burnout Level (1-10)</label>
+<input type="number" id="burnout" placeholder="10 = High Burnout" class="w-full bg-gray-950 border border-gray-700 p-2 rounded text-sm">
+</div>
+</div>
+<button onclick="calculate()" class="mt-6 w-full bg-blue-600 font-bold py-3 rounded-xl uppercase tracking-widest hover:bg-blue-500">Generate Readiness-Adjusted Plan</button>
+</div>
+
+<div class="no-print hidden"><input type="number" id="vo2" value="38"><input type="number" id="targetAge" value="80"></div>
+
+<div id="printArea" class="grid grid-cols-1 gap-8">
+
+<div class="print-card p-8 rounded-2xl border border-gray-800 bg-gray-800/10">
+<h2 class="text-xl font-black text-blue-400 section-header mb-4 pb-2">I. Readiness & Resilience Score</h2>
+<div class="flex items-center gap-8 mb-6">
+<div class="text-center">
+<p class="text-[10px] text-gray-500 uppercase font-bold">Readiness Index</p>
+<p id="readinessScore" class="text-6xl font-black">--</p>
+</div>
+<div class="flex-1">
+<p id="readinessStatus" class="text-xl font-bold italic mb-1">--</p>
+<p id="readinessDesc" class="text-sm text-gray-400 leading-relaxed italic">Input your emotional markers to determine your launch strategy.</p>
+</div>
+</div>
+</div>
+
+<div class="print-card p-8 rounded-2xl border border-gray-800 bg-gray-800/10">
+<h2 class="text-xl font-black text-emerald-400 section-header mb-4 pb-2">II. The Growth Strategy</h2>
+<div id="rxContent" class="space-y-4 text-sm leading-relaxed text-gray-300">
+<p class="italic text-gray-500">Perform Readiness Audit to generate specific biological and psychological prescriptions.</p>
+</div>
+</div>
+
+<div class="print-card p-8 rounded-2xl border border-gray-800 bg-gray-950 italic">
+<h2 class="text-xs font-black text-gray-500 uppercase tracking-widest mb-4 italic">Values & Vision Worksheet</h2>
+<div class="space-y-6">
+<div class="border-b border-gray-800 pb-2">
+<p class="text-xs font-bold text-gray-400 uppercase">Age 80 Mission:</p>
+<p class="text-gray-300 min-h-[40px] pt-2">_________________________________________________________________________</p>
+</div>
+<div class="border-b border-gray-800 pb-2">
+<p class="text-xs font-bold text-gray-400 uppercase">How I will "Magnify Light":</p>
+<p class="text-gray-300 min-h-[40px] pt-2">_________________________________________________________________________</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+function calculate() {
+const margin = parseFloat(document.getElementById('margin').value) || 0;
+const support = parseFloat(document.getElementById('support').value) || 0;
+const burnout = parseFloat(document.getElementById('burnout').value) || 0;
+
+// Readiness Logic: (Margin + Support) - (Burnout/2) normalized to 100
+let score = ((margin + support) - (burnout / 1.5)) * 5;
+score = Math.min(Math.max(score, 0), 100).toFixed(0);
+
+const scoreDisplay = document.getElementById('readinessScore');
+const statusDisplay = document.getElementById('readinessStatus');
+const descDisplay = document.getElementById('readinessDesc');
+const rxDisplay = document.getElementById('rxContent');
+
+scoreDisplay.innerText = score + "%";
+
+if (score > 70) {
+scoreDisplay.className = "text-6xl font-black text-emerald-400";
+statusDisplay.innerText = "READY FOR ASCENT";
+descDisplay.innerText = "Your emotional margin and relationship support are high. You are primed for high-intensity biological stressors.";
+rxDisplay.innerHTML = `
+<div class='p-4 bg-emerald-900/20 border-l-4 border-emerald-500'>
+<b>Primary Focus: Capacity Growth</b><br>
+• Immediate launch into Zone 5 VO2 Max intervals.<br>
+• Heavy axial loading in strength training (Hypertrophy focus).<br>
+• Aggressive biomarker optimization targets (ApoB < 60).
+</div>`;
+} else if (score >= 40) {
+scoreDisplay.className = "text-6xl font-black text-yellow-400";
+statusDisplay.innerText = "ADAPTIVE STABILIZATION";
+descDisplay.innerText = "You have sufficient readiness, but margin is thin. We will build the base before climbing the peak.";
+rxDisplay.innerHTML = `
+<div class='p-4 bg-yellow-900/20 border-l-4 border-yellow-500'>
+<b>Primary Focus: Margin Expansion</b><br>
+• 80% Zone 2 (Mitochondrial base) to improve energy without CNS fatigue.<br>
+• Focus on "Habit Stacking" rather than brute force discipline.<br>
+• Begin metabolic stabilization (VAT reduction) before peak performance work.
+</div>`;
+} else {
+scoreDisplay.className = "text-6xl font-black text-red-500";
+statusDisplay.innerText = "NERVOUS SYSTEM REGULATION";
+descDisplay.innerText = "Your readiness score suggests current burnout or lack of margin. High-intensity training would likely lead to failure.";
+rxDisplay.innerHTML = `
+<div class='p-4 bg-red-900/20 border-l-4 border-red-500'>
+<b>Primary Focus: Recovery & Foundation</b><br>
+• Pivot to "Walking as Medicine" and 7-9 hours of tracked sleep.<br>
+• Clinical focus on stress management and inflammation reduction.<br>
+• Strength work limited to stability and balance to build "small wins."
+</div>
+<p class='text-xs italic text-red-400 font-bold'>NOTE: We will re-audit Readiness in 30 days before advancing to high-stress protocols.</p>`;
+}
+}
+</script>
+</body>
+</html>
